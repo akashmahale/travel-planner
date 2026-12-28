@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://photon.komoot.io https://routing.openstreetmap.de https://en.wikipedia.org https://en.wikivoyage.org https://api.open-meteo.com https://archive-api.open-meteo.com https://overpass-api.de https://overpass.private.coffee https://open.er-api.com; object-src 'none'; base-uri 'self'">
+<meta name="description" content="Plan any trip: routes, distances, sights, food, stays, weather and budget.">
+<meta name="color-scheme" content="light dark">
+<title>Travel Planner</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <section id="side" aria-label="Trip planner">
+    <nav id="tabs" role="tablist"></nav>
+    <div id="panel" role="tabpanel"></div>
+  </section>
+  <section id="map" aria-label="Map"></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
