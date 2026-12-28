@@ -1,7 +1,7 @@
 import './style.css';
 import * as api from './api.js';
 import { bestOrder, CATEGORIES, addDays, dayCount, decodeTrip, encodeTrip, flightSeconds, haversine, isDate, MODES, newTrip, normalise, schedule, totals, uid } from './plan.js';
-import { date, field, h, km, link, money, options, time, toast } from './dom.js';
+import { date, field, h, icon, km, link, money, options, time, toast } from './dom.js';
 import { addTrip, load, removeTrip, save, store, trip } from './store.js';
 import { draw, show } from './map.js';
 
@@ -177,13 +177,13 @@ function routeView(t) {
         h('div', { class: 'grow' }, h('button', { class: 'title', onclick: () => { ui.stop = s.id; ui.tab = 'Explore'; render(); } }, s.name),
           h('div', { class: 'muted' }, s.nights ? `${date(dates[i].arrive)} to ${date(dates[i].leave)}` : date(dates[i].arrive), s.area && ` · ${s.area}`)),
         h('div', { class: 'stepper' },
-          h('button', { 'aria-label': `One night less in ${s.name}`, disabled: !s.nights, onclick: () => setNights(s, s.nights - 1) }, '−'),
+          h('button', { 'aria-label': `One night less in ${s.name}`, disabled: !s.nights, onclick: () => setNights(s, s.nights - 1) }, icon('minus')),
           h('span', {}, `${s.nights} ${s.nights === 1 ? 'night' : 'nights'}`),
-          h('button', { 'aria-label': `One night more in ${s.name}`, onclick: () => setNights(s, s.nights + 1) }, '+')),
+          h('button', { 'aria-label': `One night more in ${s.name}`, onclick: () => setNights(s, s.nights + 1) }, icon('plus'))),
         h('div', { class: 'tools' },
-          h('button', { 'aria-label': `Move ${s.name} up`, disabled: i === 0, onclick: () => move(t.stops, i, i - 1) }, '↑'),
-          h('button', { 'aria-label': `Move ${s.name} down`, disabled: i === t.stops.length - 1, onclick: () => move(t.stops, i, i + 1) }, '↓'),
-          h('button', { 'aria-label': `Remove ${s.name}`, onclick: () => removeFrom(t.stops, s, s.name) }, '×'))),
+          h('button', { 'aria-label': `Move ${s.name} up`, disabled: i === 0, onclick: () => move(t.stops, i, i - 1) }, icon('up')),
+          h('button', { 'aria-label': `Move ${s.name} down`, disabled: i === t.stops.length - 1, onclick: () => move(t.stops, i, i + 1) }, icon('down')),
+          h('button', { 'aria-label': `Remove ${s.name}`, onclick: () => removeFrom(t.stops, s, s.name) }, icon('x')))),
       pairs[i] && legRow(...pairs[i], t.mode, dates[i].leave)))),
   ];
 }
@@ -214,7 +214,7 @@ function exploreView(t) {
   return [
     stopPicker(t, stop),
     h('form', { class: 'web', onsubmit: (e) => { e.preventDefault(); ui.query = e.target.q.value.trim(); ui.kind = ui.query ? 'Search' : 'Sights'; render(); } },
-      h('input', { id: 'q', name: 'q', type: 'search', value: ui.query, placeholder: `Ask anything about ${stop.name}`, 'aria-label': 'Search the web' }), h('button', { class: 'main' }, 'Search')),
+      h('input', { id: 'q', name: 'q', type: 'search', value: ui.query, placeholder: `Travel articles about ${stop.name}`, 'aria-label': `Search travel articles about ${stop.name}` }), h('button', { class: 'main' }, 'Search')),
     h('div', { class: 'chips', role: 'group', 'aria-label': 'Show' }, kinds.map((k) => h('button', { id: `kind-${k}`, 'aria-pressed': String(ui.kind === k), onclick: () => { ui.kind = k; render(); } }, k))),
     { Search: searchResults, Guide: guideView, Weather: weatherView }[ui.kind]?.(t, stop) ?? placesView(stop),
   ];
@@ -301,9 +301,9 @@ function itemRow(stop, day, items, item, i) {
     h('div', { class: 'grow' }, 'lat' in item ? h('button', { class: 'title', onclick: () => show(item) }, item.name) : h('span', { class: 'title' }, item.name), item.info && h('div', { class: 'muted' }, item.info)),
     dayCount(stop) > 1 && h('select', { id: `day-${item.id}`, 'aria-label': `Move ${item.name} to another day`, onchange: (e) => change(() => { item.day = Number(e.target.value); }) }, options(Array.from({ length: dayCount(stop) }, (_, d) => [String(d), date(dayDate(stop, d), { day: 'numeric', month: 'short' })]), String(day))),
     h('div', { class: 'tools' },
-      h('button', { 'aria-label': `Move ${item.name} earlier`, disabled: i === 0, onclick: () => swap(i - 1) }, '↑'),
-      h('button', { 'aria-label': `Move ${item.name} later`, disabled: i === items.length - 1, onclick: () => swap(i + 1) }, '↓'),
-      h('button', { 'aria-label': `Remove ${item.name}`, onclick: () => removeFrom(stop.items, item, item.name) }, '×')));
+      h('button', { 'aria-label': `Move ${item.name} earlier`, disabled: i === 0, onclick: () => swap(i - 1) }, icon('up')),
+      h('button', { 'aria-label': `Move ${item.name} later`, disabled: i === items.length - 1, onclick: () => swap(i + 1) }, icon('down')),
+      h('button', { 'aria-label': `Remove ${item.name}`, onclick: () => removeFrom(stop.items, item, item.name) }, icon('x'))));
 }
 function hop(a, b) {
   const mode = haversine(a, b) > 2500 ? 'driving' : 'walking';
@@ -324,9 +324,9 @@ function budgetView(t) {
       field('Trip budget', h('input', { id: 'budget', type: 'number', min: 0, step: 'any', inputmode: 'decimal', value: t.budget || '', placeholder: '0', onchange: (e) => change(() => { t.budget = Math.max(0, Number(e.target.value) || 0); }) })),
       field('Your currency', h('select', { id: 'currency', onchange: (e) => change(() => { t.currency = e.target.value; }) }, currencies(t.currency)))),
     h('div', { class: 'summary' },
-      h('div', {}, h('b', {}, money(sum.total, t.currency)), 'planned'),
-      h('div', {}, h('b', {}, money(sum.total / days, t.currency)), 'per day'),
-      t.budget > 0 && h('div', { class: left < 0 ? 'over' : '' }, h('b', {}, money(Math.abs(left), t.currency)), left < 0 ? 'over budget' : 'left')),
+      h('div', {}, h('b', {}, money(sum.total, t.currency, true)), 'planned'),
+      h('div', {}, h('b', {}, money(sum.total / days, t.currency, true)), 'per day'),
+      t.budget > 0 && h('div', { class: left < 0 ? 'over' : '' }, h('b', {}, money(Math.abs(left), t.currency, true)), left < 0 ? 'over budget' : 'left')),
     fx.state === 'loading' && h('p', { class: 'note' }, 'Getting exchange rates…'),
     fx.state === 'error' && failed(`fx|${t.currency}`, 'exchange rates'),
     fx.state !== 'loading' && sum.missing.length > 0 && h('p', { class: 'note bad' }, `Not in the total, because there is no exchange rate: ${sum.missing.map((e) => e.label).join(', ')}.`),
@@ -346,7 +346,7 @@ function budgetView(t) {
       h('button', { class: 'main' }, 'Add')),
     CATEGORIES.filter((c) => t.expenses.some((e) => e.cat === c)).map((c) => h('section', {},
       h('div', { class: 'dayhead' }, h('h3', {}, c), h('span', { class: 'muted' }, money(sum.byCat[c] ?? 0, t.currency))),
-      h('ul', { class: 'plain' }, t.expenses.filter((e) => e.cat === c).map((e) => h('li', {}, h('span', { class: 'grow' }, e.label), h('span', {}, money(e.amount, e.currency)), h('button', { class: 'icon', 'aria-label': `Remove ${e.label}`, onclick: () => removeFrom(t.expenses, e, e.label) }, '×')))))),
+      h('ul', { class: 'plain' }, t.expenses.filter((e) => e.cat === c).map((e) => h('li', {}, h('span', { class: 'grow' }, e.label), h('span', {}, money(e.amount, e.currency)), h('button', { class: 'quiet', 'aria-label': `Remove ${e.label}`, onclick: () => removeFrom(t.expenses, e, e.label) }, icon('x'))))))),
     foreign && fx.state === 'ready' && h('p', { class: 'muted' }, 'Rates by ', link('https://www.exchangerate-api.com', 'Exchange Rate API'), ', updated daily.'),
   ];
 }
@@ -359,7 +359,7 @@ function packingView(t) {
       h('input', { id: 'pack', name: 'text', maxlength: 160, placeholder: 'Add something to pack', 'aria-label': 'Add something to pack' }), h('button', { class: 'main' }, 'Add')),
     !t.packing.length && h('div', { class: 'empty' }, h('h2', {}, 'Nothing on the list'), h('button', { onclick: () => change(() => { t.packing = BASICS.map((text) => ({ id: uid(), text, done: false })); }) }, 'Start with the basics')),
     t.packing.length > 0 && h('p', { class: 'muted' }, `${t.packing.filter((p) => p.done).length} of ${t.packing.length} packed`),
-    h('ul', { class: 'plain' }, t.packing.map((p) => h('li', {}, h('label', { class: `check grow${p.done ? ' done' : ''}` }, h('input', { id: `p-${p.id}`, type: 'checkbox', checked: p.done, onchange: (e) => change(() => { p.done = e.target.checked; }) }), p.text), h('button', { class: 'icon', 'aria-label': `Remove ${p.text}`, onclick: () => removeFrom(t.packing, p, p.text) }, '×')))),
+    h('ul', { class: 'plain' }, t.packing.map((p) => h('li', {}, h('label', { class: `check grow${p.done ? ' done' : ''}` }, h('input', { id: `p-${p.id}`, type: 'checkbox', checked: p.done, onchange: (e) => change(() => { p.done = e.target.checked; }) }), p.text), h('button', { class: 'quiet', 'aria-label': `Remove ${p.text}`, onclick: () => removeFrom(t.packing, p, p.text) }, icon('x'))))),
   ];
 }
 

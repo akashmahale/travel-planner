@@ -19,7 +19,7 @@ const pin = (cls, text) => L.divIcon({ className: '', html: h('span', { class: `
 export function draw({ stops = [], items = [], found = [], legs = [], frame, focus }) {
   layer.clearLayers();
   for (const l of legs) {
-    L.polyline(l.line, { color: l.road ? '#0b6e4f' : '#7a5cc7', weight: 4, opacity: 0.85, dashArray: l.road ? null : '6 9' }).addTo(layer);
+    L.polyline(l.line, { className: l.road ? 'route' : 'route straight', weight: 4, opacity: 0.9, dashArray: l.road ? null : '0 9' }).addTo(layer);
   }
   const add = (p, icon, z) => L.marker([p.lat, p.lon], { icon, zIndexOffset: z, alt: p.name })
     .bindPopup(() => h('div', {}, h('strong', {}, p.name), p.info ? h('div', {}, p.info) : '', p.add ? h('button', { onclick: () => { map.closePopup(); p.add(); } }, 'Add to plan') : ''))

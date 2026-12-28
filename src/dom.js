@@ -10,6 +10,14 @@ export function h(tag, props = {}, ...children) {
   el.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
   return el;
 }
+// Lucide outlines (ISC licence).
+const ICONS = { up: 'm5 12 7-7 7 7M12 19V5', down: 'M12 5v14M19 12l-7 7-7-7', x: 'M18 6 6 18M6 6l12 12', minus: 'M5 12h14', plus: 'M5 12h14M12 5v14' };
+export function icon(name) {
+  const el = (tag, props) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in props) e.setAttribute(k, props[k]); return e; };
+  const svg = el('svg', { class: 'icon', viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+  svg.append(el('path', { d: ICONS[name] }));
+  return svg;
+}
 export const link = (href, text, cls = '') => h('a', { href, target: '_blank', rel: 'noopener noreferrer', class: cls }, text);
 export const field = (label, control) => h('label', { class: 'field' }, h('span', {}, label), control);
 export const options = (values, current) => values.map((v) => {
@@ -31,6 +39,6 @@ export const time = (s) => {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
 };
 export const date = (iso, o = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { ...o, timeZone: 'UTC' });
-export const money = (n, currency) => {
-  try { return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : undefined, { style: 'currency', currency }).format(n); } catch { return `${currency} ${n.toFixed(2)}`; }
+export const money = (n, currency, whole = false) => {
+  try { return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : undefined, { style: 'currency', currency, ...(whole ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}) }).format(n); } catch { return `${currency} ${n.toFixed(whole ? 0 : 2)}`; }
 };
