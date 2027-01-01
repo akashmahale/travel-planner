@@ -10,6 +10,17 @@ export function h(tag, props = {}, ...children) {
   el.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false && c !== ''));
   return el;
 }
+// Line icons from Lucide (ISC licence).
+const ICONS = { up: 'm5 12 7-7 7 7M12 19V5', down: 'M12 5v14m7-7-7 7-7-7', remove: 'M18 6 6 18M6 6l12 12', minus: 'M5 12h14', plus: 'M5 12h14M12 5v14' };
+export function icon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  const path = document.createElementNS(ns, 'path');
+  for (const [k, v] of Object.entries({ class: 'glyph', viewBox: '0 0 24 24', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  path.setAttribute('d', ICONS[name]);
+  svg.append(path);
+  return svg;
+}
 export const link = (href, text, cls = '') => h('a', { href, target: '_blank', rel: 'noopener noreferrer', class: cls }, text);
 export const field = (label, control) => h('label', { class: 'field' }, h('span', {}, label), control);
 export const options = (values, current) => values.map((v) => {
@@ -32,5 +43,5 @@ export const time = (s) => {
 };
 export const date = (iso, o = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { ...o, timeZone: 'UTC' });
 export const money = (n, currency) => {
-  try { return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : undefined, { style: 'currency', currency }).format(n); } catch { return `${currency} ${n.toFixed(2)}`; }
+  try { return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : undefined, { style: 'currency', currency, trailingZeroDisplay: 'stripIfInteger' }).format(n); } catch { return `${currency} ${n.toFixed(2)}`; }
 };
